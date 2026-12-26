@@ -156,10 +156,26 @@ unsaved edits too."
 Uses Eglot formatting when managed by Eglot; otherwise falls back to
 buffer-wide indentation."
   (interactive)
-  (if (and (bound-and-true-p eglot-managed-mode)
-           (fboundp 'eglot-format-buffer))
-      (eglot-format-buffer)
-    (indent-region (point-min) (point-max))))
+  (pcase rexx-format-style
+    ('local-indent
+     (indent-region (point-min) (point-max)))
+    ('lsp-only
+     (if (and (bound-and-true-p eglot-managed-mode)
+              (fboundp 'eglot-format-buffer))
+         (eglot-format-buffer)
+       (user-error "LSP formatting requested but Eglot is not managing this buffer")))
+    (_
+     (if (and (bound-and-true-p eglot-managed-mode)
+              (fboundp 'eglot-format-buffer))
+         (eglot-format-buffer)
+       (indent-region (point-min) (point-max))))))
+
+;;;###autoload
+(defun rexx-format-use-lsp-only ()
+  "Set formatting policy to LSP-only for strict style alignment."
+  (interactive)
+  (setq rexx-format-style 'lsp-only)
+  (message "rexx-format-style set to lsp-only"))
 
 ;;; Eglot integration (rexx-lsp)
 
@@ -169,6 +185,16 @@ Extend it with flags, e.g. `'(\"rexx-lsp\" \"--regina-check\")' to
 also run Regina on save; the server builds itself from the grammar
 repository when no compiled rexx.so is around."
   :type '(repeat string)
+  :group 'rexx-ts)
+
+(defcustom rexx-format-style 'auto
+  "How `rexx-format-buffer' chooses the formatter.
+`auto' uses Eglot when managed, else falls back to local indentation.
+`lsp-only' requires Eglot formatting and errors if unavailable.
+`local-indent' always uses local indentation."
+  :type '(choice (const :tag "Auto (Eglot, else indent-region)" auto)
+                 (const :tag "LSP only (Eglot required)" lsp-only)
+                 (const :tag "Local indent only" local-indent))
   :group 'rexx-ts)
 
 (defun rexx-eglot-setup ()

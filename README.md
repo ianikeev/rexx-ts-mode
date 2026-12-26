@@ -62,6 +62,25 @@ Set `rexx-checker` to `regina` if you need classic-Rexx checker behavior.
 
 If grammar is missing, `rexx-ts-mode` now fails with explicit install instructions.
 
+## Comment style
+
+`rexx-ts-mode` defaults editor comment commands to ooRexx line comments (`--`).
+Set `rexx-ts-comment-style` to `block` if you prefer classic `/* ... */`.
+
+## Formatting policy alignment
+
+Use `rexx-format-style` to control formatter behavior:
+
+- `auto` (default): Eglot when available, else local indentation
+- `lsp-only`: strict LSP formatting only (errors if Eglot is not active)
+- `local-indent`: always local indentation
+
+For strict single-style workflows, run:
+
+```emacs-lisp
+(rexx-format-use-lsp-only)
+```
+
 ## License
 
 GPL-3.0-or-later — see [LICENSE](LICENSE).

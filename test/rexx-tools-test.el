@@ -34,7 +34,8 @@
                  2)))))
 
 (ert-deftest rexx-format-buffer-prefers-eglot-when-managed ()
-  (let ((called nil))
+  (let ((called nil)
+        (rexx-format-style 'auto))
     (cl-letf (((symbol-function 'eglot-format-buffer)
                (lambda () (setq called 'eglot))))
       (with-temp-buffer
@@ -44,7 +45,8 @@
 
 (ert-deftest rexx-format-buffer-falls-back-to-indent-region ()
   (let ((called nil)
-        (eglot-managed-mode nil))
+        (eglot-managed-mode nil)
+        (rexx-format-style 'auto))
     (cl-letf (((symbol-function 'indent-region)
                (lambda (_beg _end &optional _column)
                  (setq called 'indent))))
@@ -52,6 +54,17 @@
         (insert "say 'x'\n")
         (rexx-format-buffer))
       (should (eq called 'indent)))))
+
+(ert-deftest rexx-format-buffer-lsp-only-errors-without-eglot ()
+  (let ((rexx-format-style 'lsp-only)
+        (eglot-managed-mode nil))
+    (with-temp-buffer
+      (should-error (rexx-format-buffer) :type 'user-error))))
+
+(ert-deftest rexx-format-use-lsp-only-command ()
+  (let ((rexx-format-style 'auto))
+    (rexx-format-use-lsp-only)
+    (should (eq rexx-format-style 'lsp-only))))
 
 (ert-deftest rexx-tools-setup-binds-keys-and-flymake-backend ()
   (with-temp-buffer

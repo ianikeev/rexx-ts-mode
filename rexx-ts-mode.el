@@ -5,7 +5,7 @@
 
 ;; Author: Igor Anikeev
 ;; URL: https://github.com/ianikeev/rexx-ts-mode
-;; Version: 0.2.0
+;; Version: 0.3.0
 ;; Package-Requires: ((emacs "30.1"))
 ;; Keywords: languages, rexx, tree-sitter, oorexx, regina
 
@@ -56,6 +56,14 @@
   :type 'integer
   :group 'rexx-ts)
 
+(defcustom rexx-ts-comment-style 'line
+  "Preferred comment style for `rexx-ts-mode'.
+`line' uses ooRexx-style `--' comments for editor comment commands.
+`block' uses classic `/* ... */' comments."
+  :type '(choice (const :tag "ooRexx line comments (--)" line)
+                 (const :tag "Classic block comments (/* ... */)" block))
+  :group 'rexx-ts)
+
 (defun rexx-ts-mode--grammar-install-help ()
   "Return a short grammar installation help string."
   (concat
@@ -67,6 +75,20 @@
   "Signal a user-facing error when the Rexx grammar is unavailable."
   (unless (treesit-ready-p 'rexx)
     (user-error "%s" (rexx-ts-mode--grammar-install-help))))
+
+(defun rexx-ts-mode--setup-comments ()
+  "Set comment variables according to `rexx-ts-comment-style'."
+  (pcase rexx-ts-comment-style
+    ('line
+     (setq-local comment-start "-- ")
+     (setq-local comment-end "")
+     (setq-local comment-multi-line nil)
+     (setq-local comment-start-skip "--+ *"))
+    (_
+     (setq-local comment-start "/* ")
+     (setq-local comment-end " */")
+     (setq-local comment-multi-line t)
+     (setq-local comment-start-skip "/\\*+ *"))))
 
 ;;; Keyword data (mirror grammar.js — keep in sync)
 
@@ -257,10 +279,7 @@ dot-classes like `.nil' complete as one word.")
                 (function-call variable)
                 ()))
   (setq-local treesit-simple-indent-rules rexx-ts-mode--indent-rules)
-  (setq-local comment-start "/* ")
-  (setq-local comment-end " */")
-  (setq-local comment-multi-line t)
-  (setq-local comment-start-skip "/\\*+ *")
+  (rexx-ts-mode--setup-comments)
   (setq-local imenu-create-index-function #'rexx-ts-mode--imenu-index)
   (treesit-major-mode-setup))
 
