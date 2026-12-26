@@ -170,12 +170,36 @@ buffer-wide indentation."
          (eglot-format-buffer)
        (indent-region (point-min) (point-max))))))
 
+(defun rexx--format-before-save ()
+  "Run Rexx formatting safely from `before-save-hook'."
+  (condition-case err
+      (rexx-format-buffer)
+    (user-error
+     (message "rexx-format-on-save skipped: %s" (error-message-string err)))))
+
+;;;###autoload
+(define-minor-mode rexx-format-on-save-mode
+  "Auto-format Rexx buffers on save.
+Formatting strategy is controlled by `rexx-format-style'."
+  :lighter " RexxFmt"
+  (if rexx-format-on-save-mode
+      (add-hook 'before-save-hook #'rexx--format-before-save nil t)
+    (remove-hook 'before-save-hook #'rexx--format-before-save t)))
+
 ;;;###autoload
 (defun rexx-format-use-lsp-only ()
   "Set formatting policy to LSP-only for strict style alignment."
   (interactive)
   (setq rexx-format-style 'lsp-only)
   (message "rexx-format-style set to lsp-only"))
+
+;;;###autoload
+(defun rexx-enable-lsp-format-on-save ()
+  "Enable strict LSP-only formatting and turn on format-on-save."
+  (interactive)
+  (setq rexx-format-style 'lsp-only)
+  (rexx-format-on-save-mode 1)
+  (message "Enabled LSP-only format-on-save for this Rexx buffer"))
 
 ;;; Eglot integration (rexx-lsp)
 
@@ -195,6 +219,11 @@ repository when no compiled rexx.so is around."
   :type '(choice (const :tag "Auto (Eglot, else indent-region)" auto)
                  (const :tag "LSP only (Eglot required)" lsp-only)
                  (const :tag "Local indent only" local-indent))
+  :group 'rexx-ts)
+
+(defcustom rexx-enable-format-on-save nil
+  "Whether `rexx-tools-setup' enables automatic format-on-save."
+  :type 'boolean
   :group 'rexx-ts)
 
 (defun rexx-eglot-setup ()
@@ -224,7 +253,9 @@ Add this to `rexx-ts-mode-hook' and/or `rexx-mode-hook'."
   (add-hook 'flymake-diagnostic-functions #'rexx-flymake-backend nil t)
   (local-set-key (kbd "C-c C-r") #'rexx-run)
   (local-set-key (kbd "C-c C-k") #'rexx-check)
-  (local-set-key (kbd "C-c C-f") #'rexx-format-buffer))
+  (local-set-key (kbd "C-c C-f") #'rexx-format-buffer)
+  (when rexx-enable-format-on-save
+    (rexx-format-on-save-mode 1)))
 
 (provide 'rexx-tools)
 ;;; rexx-tools.el ends here

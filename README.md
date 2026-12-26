@@ -81,6 +81,20 @@ For strict single-style workflows, run:
 (rexx-format-use-lsp-only)
 ```
 
+### LSP-only autoformat on save (recommended for one-style workflow)
+
+```emacs-lisp
+(setq rexx-format-style 'lsp-only)
+(add-hook 'rexx-ts-mode-hook #'rexx-format-on-save-mode)
+```
+
+Or enable it via tools setup:
+
+```emacs-lisp
+(setq rexx-enable-format-on-save t
+      rexx-format-style 'lsp-only)
+```
+
 ## License
 
 GPL-3.0-or-later — see [LICENSE](LICENSE).

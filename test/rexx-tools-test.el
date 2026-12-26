@@ -66,11 +66,35 @@
     (rexx-format-use-lsp-only)
     (should (eq rexx-format-style 'lsp-only))))
 
+(ert-deftest rexx-format-on-save-mode-manages-hook ()
+  (with-temp-buffer
+    (rexx-format-on-save-mode 1)
+    (should (memq #'rexx--format-before-save before-save-hook))
+    (rexx-format-on-save-mode 0)
+    (should-not (memq #'rexx--format-before-save before-save-hook))))
+
+(ert-deftest rexx-enable-lsp-format-on-save-command ()
+  (let ((rexx-format-style 'auto))
+    (with-temp-buffer
+      (rexx-enable-lsp-format-on-save)
+      (should (eq rexx-format-style 'lsp-only))
+      (should rexx-format-on-save-mode)
+      (should (memq #'rexx--format-before-save before-save-hook)))))
+
 (ert-deftest rexx-tools-setup-binds-keys-and-flymake-backend ()
   (with-temp-buffer
-    (setq-local flymake-diagnostic-functions nil)
-    (rexx-tools-setup)
-    (should (eq (key-binding (kbd "C-c C-r")) #'rexx-run))
-    (should (eq (key-binding (kbd "C-c C-k")) #'rexx-check))
-    (should (eq (key-binding (kbd "C-c C-f")) #'rexx-format-buffer))
-    (should (memq #'rexx-flymake-backend flymake-diagnostic-functions))))
+    (let ((rexx-enable-format-on-save nil))
+      (setq-local flymake-diagnostic-functions nil)
+      (rexx-tools-setup)
+      (should (eq (key-binding (kbd "C-c C-r")) #'rexx-run))
+      (should (eq (key-binding (kbd "C-c C-k")) #'rexx-check))
+      (should (eq (key-binding (kbd "C-c C-f")) #'rexx-format-buffer))
+      (should (memq #'rexx-flymake-backend flymake-diagnostic-functions))
+      (should-not rexx-format-on-save-mode))))
+
+(ert-deftest rexx-tools-setup-can-enable-format-on-save ()
+  (with-temp-buffer
+    (let ((rexx-enable-format-on-save t))
+      (rexx-tools-setup)
+      (should rexx-format-on-save-mode)
+      (should (memq #'rexx--format-before-save before-save-hook)))))
