@@ -48,11 +48,12 @@
 
 (require 'flymake)
 
-(defcustom rexx-checker 'regina
+(defcustom rexx-checker 'rexxc
   "Which interpreter to use for syntax checking.
 `regina' uses the Regina tokenizer (`regina -c FILE /dev/null');
-`rexxc' uses the ooRexx compiler.  The Regina path is known-good —
-see the mode/server documentation for the exact output formats."
+`rexxc' uses the ooRexx compiler and is the default for OO-first
+workflows.  The Regina path is known-good — see the mode/server
+documentation for the exact output formats."
   :type '(choice (const :tag "Regina (regina -c)" regina)
                  (const :tag "ooRexx compiler (rexxc)" rexxc))
   :group 'rexx-ts)
@@ -72,8 +73,8 @@ Regina's binary is `regina'; ooRexx's is `rexx'."
                       (when (re-search-forward
                              "^#![ \t]*.*\\<\\(regina\\|rexx\\)\\>" nil t)
                         (match-string 1)))
-                    (completing-read "Interpreter: " '("regina" "rexx")
-                                     nil t nil nil "regina"))))
+                    (completing-read "Interpreter: " '("rexx" "regina")
+                                     nil t nil nil "rexx"))))
     (compile (format "%s %s"
                      (shell-quote-argument interp)
                      (shell-quote-argument (buffer-file-name))))))
@@ -147,6 +148,19 @@ unsaved edits too."
     (flymake-mode 1))
   (flymake-start))
 
+;;; Formatting
+
+;;;###autoload
+(defun rexx-format-buffer ()
+  "Format the current Rexx buffer.
+Uses Eglot formatting when managed by Eglot; otherwise falls back to
+buffer-wide indentation."
+  (interactive)
+  (if (and (bound-and-true-p eglot-managed-mode)
+           (fboundp 'eglot-format-buffer))
+      (eglot-format-buffer)
+    (indent-region (point-min) (point-max))))
+
 ;;; Eglot integration (rexx-lsp)
 
 (defcustom rexx-lsp-program '("rexx-lsp")
@@ -183,7 +197,8 @@ Add this to `rexx-ts-mode-hook' and/or `rexx-mode-hook'."
   (interactive)
   (add-hook 'flymake-diagnostic-functions #'rexx-flymake-backend nil t)
   (local-set-key (kbd "C-c C-r") #'rexx-run)
-  (local-set-key (kbd "C-c C-k") #'rexx-check))
+  (local-set-key (kbd "C-c C-k") #'rexx-check)
+  (local-set-key (kbd "C-c C-f") #'rexx-format-buffer))
 
 (provide 'rexx-tools)
 ;;; rexx-tools.el ends here

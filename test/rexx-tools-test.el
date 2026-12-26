@@ -4,6 +4,7 @@
 
 (require 'ert)
 (require 'flymake)
+(require 'cl-lib)
 
 (add-to-list 'load-path default-directory)
 (require 'rexx-tools)
@@ -18,6 +19,9 @@
     (should (equal (rexx-check-command "/tmp/sample.rex")
                    '("rexxc" "/tmp/sample.rex")))))
 
+(ert-deftest rexx-checker-default-is-oorexx ()
+  (should (eq rexx-checker 'rexxc)))
+
 (ert-deftest rexx-parse-diagnostics-finds-error-lines ()
   (with-temp-buffer
     (insert "say 1\nif then\nsay 3\n")
@@ -28,3 +32,23 @@
       (should (= (line-number-at-pos
                   (flymake-diagnostic-beg (car diags)))
                  2)))))
+
+(ert-deftest rexx-format-buffer-prefers-eglot-when-managed ()
+  (let ((called nil))
+    (cl-letf (((symbol-function 'eglot-format-buffer)
+               (lambda () (setq called 'eglot))))
+      (with-temp-buffer
+        (setq-local eglot-managed-mode t)
+        (rexx-format-buffer))
+      (should (eq called 'eglot)))))
+
+(ert-deftest rexx-format-buffer-falls-back-to-indent-region ()
+  (let ((called nil)
+        (eglot-managed-mode nil))
+    (cl-letf (((symbol-function 'indent-region)
+               (lambda (_beg _end &optional _column)
+                 (setq called 'indent))))
+      (with-temp-buffer
+        (insert "say 'x'\n")
+        (rexx-format-buffer))
+      (should (eq called 'indent)))))
