@@ -52,3 +52,12 @@
         (insert "say 'x'\n")
         (rexx-format-buffer))
       (should (eq called 'indent)))))
+
+(ert-deftest rexx-tools-setup-binds-keys-and-flymake-backend ()
+  (with-temp-buffer
+    (setq-local flymake-diagnostic-functions nil)
+    (rexx-tools-setup)
+    (should (eq (key-binding (kbd "C-c C-r")) #'rexx-run))
+    (should (eq (key-binding (kbd "C-c C-k")) #'rexx-check))
+    (should (eq (key-binding (kbd "C-c C-f")) #'rexx-format-buffer))
+    (should (memq #'rexx-flymake-backend flymake-diagnostic-functions))))
