@@ -272,6 +272,9 @@ dot-classes like `.nil' complete as one word.")
   "Major mode for editing Rexx (classic and ooRexx) with tree-sitter."
   :syntax-table rexx-ts-mode-syntax-table
   (rexx-ts-mode--ensure-grammar)
+  (setq-local treesit-language 'rexx)
+  ;; Explicitly create the parser to ensure it exists before font-locking tries to use it
+  (treesit-parser-create 'rexx)
   (setq-local treesit-font-lock-settings (rexx-ts-mode--font-lock-settings))
   (setq-local treesit-font-lock-feature-list
               '((comment string keyword)
