@@ -1,0 +1,19 @@
+# Emacs build artifacts
+*.elc
+
+# Local tree-sitter build artifacts
+*.so
+*.wasm
+*.dll
+*.dylib
+
+# Node tooling artifacts (if grammar tooling is used)
+node_modules/
+package-lock.json
+
+# Editor / OS noise
+*~
+\#*\#
+.DS_Store
+.idea/
+.vscode/
