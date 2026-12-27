@@ -5,7 +5,7 @@
 
 ;; Author: Igor Anikeev
 ;; URL: https://github.com/ianikeev/rexx-ts-mode
-;; Version: 0.3.1
+;; Version: 0.3.2
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: languages, rexx, processes, flymake
 
@@ -160,12 +160,16 @@ buffer-wide indentation."
     ('local-indent
      (indent-region (point-min) (point-max)))
     ('lsp-only
-     (if (and (bound-and-true-p eglot-managed-mode)
+     (if (and (and (fboundp 'eglot-managed-p)
+                   (eglot-managed-p)
+                   (fboundp 'eglot-format-buffer))
               (fboundp 'eglot-format-buffer))
          (eglot-format-buffer)
        (user-error "LSP formatting requested but Eglot is not managing this buffer")))
     (_
-     (if (and (bound-and-true-p eglot-managed-mode)
+     (if (and (and (fboundp 'eglot-managed-p)
+                   (eglot-managed-p)
+                   (fboundp 'eglot-format-buffer))
               (fboundp 'eglot-format-buffer))
          (eglot-format-buffer)
        (indent-region (point-min) (point-max))))))
