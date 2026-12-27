@@ -273,17 +273,11 @@ dot-classes like `.nil' complete as one word.")
   :syntax-table rexx-ts-mode-syntax-table
   (rexx-ts-mode--ensure-grammar)
   (setq-local treesit-language 'rexx)
-  ;; Explicitly create the parser to ensure it exists before font-locking tries to use it
-  (treesit-parser-create 'rexx)
-  (setq-local treesit-font-lock-settings (rexx-ts-mode--font-lock-settings))
-  (setq-local treesit-font-lock-feature-list
-              '((comment string keyword)
-                (number definition operator)
-                (function-call variable)
-                ()))
   (setq-local treesit-simple-indent-rules rexx-ts-mode--indent-rules)
   (rexx-ts-mode--setup-comments)
   (setq-local imenu-create-index-function #'rexx-ts-mode--imenu-index)
+  ;; Don't set font-lock-settings - causes parser errors
+  ;; Just set up tree-sitter without font-locking
   (treesit-major-mode-setup))
 
 ;;; Registration
