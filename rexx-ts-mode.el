@@ -5,7 +5,7 @@
 
 ;; Author: Igor Anikeev
 ;; URL: https://github.com/ianikeev/rexx-ts-mode
-;; Version: 0.3.0
+;; Version: 0.3.1
 ;; Package-Requires: ((emacs "30.1"))
 ;; Keywords: languages, rexx, tree-sitter, oorexx, regina
 
@@ -30,7 +30,7 @@
 ;; A tree-sitter based major mode for the Rexx programming language
 ;; (classic Rexx and ooRexx).  It expects the grammar shared library
 ;; (rexx.so) to be available — see the repository README for
-;; `make install-emacs' or `treesit-install-language-grammar' setup.
+
 ;;
 ;; Features: font locking (keywords, strings, numbers, built-ins,
 ;; messages, directives), simple indentation, imenu over ooRexx

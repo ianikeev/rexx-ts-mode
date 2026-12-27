@@ -5,7 +5,7 @@
 
 ;; Author: Igor Anikeev
 ;; URL: https://github.com/ianikeev/rexx-ts-mode
-;; Version: 0.3.0
+;; Version: 0.3.1
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: languages, rexx, processes, flymake
 
